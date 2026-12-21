@@ -1,0 +1,23 @@
+name: Linked storage
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check scripts and simulated ESX sessions
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends lua5.4
+          for file in *.lua */*.lua; do luac5.4 -p "$file"; done
+          lua5.4 tests/run.lua
+      - name: Test the storage interface
+        run: node --test tests/nui.test.cjs
