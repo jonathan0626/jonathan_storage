@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="348" viewBox="0 0 134 116">
+<title>Prop Menu — Inspect 3D models</title>
+<defs>
+<linearGradient id="ink" x2=".96" y2="1">
+<stop stop-color="#172d49"/><stop offset="1" stop-color="#0b1629"/>
+</linearGradient>
+<linearGradient id="line" x2=".8" y2="1">
+<stop stop-color="#79DFFF" stop-opacity=".6"/><stop offset=".57" stop-color="#436387" stop-opacity=".83"/><stop offset="1" stop-color="#2a4466"/>
+</linearGradient>
+<linearGradient id="glass" x1=".18" x2=".8" y2="1">
+<stop stop-color="#79DFFF" stop-opacity=".88"/><stop offset=".6" stop-color="#79DFFF" stop-opacity=".4"/><stop offset="1" stop-color="#79DFFF" stop-opacity=".08"/>
+</linearGradient>
+<linearGradient id="edge" x2=".75" y2=".9">
+<stop stop-color="#fff"/><stop offset=".85" stop-color="#79DFFF"/>
+</linearGradient>
+<radialGradient id="halo">
+<stop stop-color="#79DFFF" stop-opacity=".21"/><stop offset="1" stop-color="#79DFFF" stop-opacity="0"/>
+</radialGradient>
+</defs><rect x="4.8" y="4.8" width="124.4" height="106.4" rx="15" fill="url(#ink)" stroke="url(#line)" stroke-width="1.35"/><ellipse cx="67.0" cy="47" rx="44" ry="39" fill="url(#halo)"/><g transform="translate(41.72 18.72) scale(0.79)" color="#79DFFF" stroke-linecap="round" stroke-linejoin="round"><path d="M32 9 54 21 32 34 10 21Z" fill="url(#glass)" stroke="currentColor" stroke-width="2.5"/><path d="M10 21 32 34V58L10 45Z" fill="url(#glass)" stroke="currentColor" stroke-width="2.5"/><path d="M54 21 32 34V58L54 45Z" fill="#0e2142" stroke="currentColor" stroke-width="2.5"/><path d="M4 17V6H15 M49 6H60V17 M4 47V58H15 M49 58H60V47" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 15 43 27V37" fill="none" stroke="#effaff" stroke-width="2"/></g><path transform="translate(105 17) scale(0.78125)" d="M2 14 14 2M3 2H14V13" fill="none" stroke="#79DFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path fill="#f5f9ff" transform="translate(33.140 94) scale(0.0200000 -0.0200000)" d="M77 0V710H356Q483 710 554 649Q625 588 625 481Q625 410 593 358Q561 306 500 279Q440 251 356 251H217V0ZM217 371H349Q412 371 447 399Q481 427 481 481Q481 535 447 563Q413 590 349 590H217ZM709 0V535H839L844 383L833 386Q846 465 879 500Q912 535 970 535H1019V419H970Q928 419 901 407Q874 396 861 371Q847 346 847 305V0ZM1335 -12Q1255 -12 1195 22Q1134 57 1101 120Q1068 183 1068 267Q1068 352 1101 415Q1134 477 1195 512Q1255 547 1335 547Q1415 547 1475 512Q1535 477 1568 415Q1602 352 1602 267Q1602 183 1568 120Q1535 57 1475 22Q1415 -12 1335 -12ZM1335 97Q1394 97 1427 142Q1459 187 1459 267Q1459 348 1427 393Q1394 438 1335 438Q1276 438 1243 393Q1211 348 1211 267Q1211 187 1243 142Q1276 97 1335 97ZM1681 -150V535H1814L1817 421L1804 427Q1824 485 1869 516Q1915 547 1975 547Q2051 547 2101 509Q2151 472 2176 409Q2202 345 2202 267Q2202 190 2176 127Q2151 63 2100 26Q2050 -12 1974 -12Q1935 -12 1900 2Q1866 16 1842 42Q1817 68 1807 104L1819 113V-150ZM1939 97Q1995 97 2027 142Q2059 188 2059 267Q2059 347 2027 393Q1995 438 1939 438Q1902 438 1875 419Q1848 400 1834 362Q1819 324 1819 267Q1819 211 1833 173Q1848 135 1875 116Q1902 97 1939 97ZM2768 -16Q2680 -16 2616 17Q2551 50 2515 111Q2480 172 2480 255V710H2620V255Q2620 183 2659 143Q2697 104 2768 104Q2840 104 2878 143Q2917 183 2917 255V710H3056V255Q3056 172 3021 111Q2986 50 2921 17Q2857 -16 2768 -16ZM3169 0V710H3309V0Z"/></svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="348" viewBox="0 0 134 116">
+<title>AFK Rewards — Timed payouts</title>
+<defs>
+<linearGradient id="ink" x2=".96" y2="1">
+<stop stop-color="#172d49"/><stop offset="1" stop-color="#0b1629"/>
+</linearGradient>
+<linearGradient id="line" x2=".8" y2="1">
+<stop stop-color="#72EAD3" stop-opacity=".6"/><stop offset=".57" stop-color="#436387" stop-opacity=".83"/><stop offset="1" stop-color="#2a4466"/>
+</linearGradient>
+<linearGradient id="glass" x1=".18" x2=".8" y2="1">
+<stop stop-color="#72EAD3" stop-opacity=".88"/><stop offset=".6" stop-color="#72EAD3" stop-opacity=".4"/><stop offset="1" stop-color="#72EAD3" stop-opacity=".08"/>
+</linearGradient>
+<linearGradient id="edge" x2=".75" y2=".9">
+<stop stop-color="#fff"/><stop offset=".85" stop-color="#72EAD3"/>
+</linearGradient>
+<radialGradient id="halo">
+<stop stop-color="#72EAD3" stop-opacity=".21"/><stop offset="1" stop-color="#72EAD3" stop-opacity="0"/>
+</radialGradient>
+</defs><rect x="4.8" y="4.8" width="124.4" height="106.4" rx="15" fill="url(#ink)" stroke="url(#line)" stroke-width="1.35"/><ellipse cx="67.0" cy="47" rx="44" ry="39" fill="url(#halo)"/><g transform="translate(41.72 18.72) scale(0.79)" color="#72EAD3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5A27 27 0 1 0 58 39C35 45 18 27 24 5Z" fill="url(#glass)" stroke="currentColor" stroke-width="2.5"/><path d="M12 19Q7 38 24 49" fill="none" stroke="#effaff" stroke-width="1.8"/><path d="M42 6 45 16 55 19 45 22 42 32 39 22 29 19 39 16Z" fill="url(#edge)" stroke="currentColor" stroke-width="1.6"/></g><path transform="translate(105 17) scale(0.78125)" d="M2 14 14 2M3 2H14V13" fill="none" stroke="#72EAD3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path fill="#f5f9ff" transform="translate(47.540 94) scale(0.0200000 -0.0200000)" d="M19 0 275 710H443L699 0H554L498 160H220L164 0ZM261 278H458L359 566ZM768 0V710H1250V590H831L908 670V344L831 406H1232V288H831L908 350V0ZM1343 0V710H1483V392L1752 710H1917L1653 398L1933 0H1773L1560 303L1483 214V0Z"/></svg>

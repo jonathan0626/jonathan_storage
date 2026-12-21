@@ -82,3 +82,8 @@ node --test tests/nui.test.cjs
 ```
 
 Before going live, test an existing character and a new buyer on a development server. Verify that a second location opens the same safe without charging again, then check another character, a full inventory and a restart. ESX payments and SQL writes are separate operations. Review the server log if a refund or item restoration fails.
+
+<p align="center">
+  <a href="https://github.com/jonathan0626#fivem-scripts"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/all-mobile.svg"><img width="100%" src="./docs/images/j-tech/all.svg" alt="J-Tech Scripts — All 12 FiveM scripts"></picture></a><br>
+  <a href="https://github.com/jonathan0626/jonathan_items"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/items-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/items.svg" alt="Item Packs — Preview and redeem"></picture></a><a href="https://github.com/jonathan0626/jonathan_propmenu"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/propmenu-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/propmenu.svg" alt="Prop Menu — Inspect 3D models"></picture></a><a href="https://github.com/jonathan0626/jonathan_afk"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/afk-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/afk.svg" alt="AFK Rewards — Timed payouts"></picture></a>
+</p>
