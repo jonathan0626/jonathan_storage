@@ -1,0 +1,12 @@
+# Local settings and backups
+*.cfg
+.env
+.env.*
+*.zip
+*.rar
+*.bak
+Thumbs.db
+.DS_Store
+# Unused legacy assets remain local.
+html/images/
+html/logo.png
