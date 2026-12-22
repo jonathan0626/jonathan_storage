@@ -56,13 +56,15 @@ function select(item, from, button) {
   view.selection = {item, from, button};
   count.value = '1';
   count.max = item.count;
-  get('selection').textContent = item.label + ' × ' + amount(item.count);
+  const origin = from === 'inventory' ? '背包' : '儲物箱';
+  get('selection').textContent = origin + ' #' + item.slot + ' · ' + item.label + ' × ' + amount(item.count);
   get('transfer').textContent = from === 'inventory' ? '存入儲物箱' : '取回背包';
   message('');
   controls();
 }
 
 function list(target, from, rows) {
+  const current = view;
   get(target).replaceChildren(...rows.map(item => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -72,7 +74,9 @@ function list(target, from, rows) {
     const badge = document.createElement('span');
     badge.textContent = '×' + amount(item.count);
     button.append(badge);
-    button.addEventListener('click', () => select(item, from, button));
+    button.addEventListener('click', () => {
+      if (view === current) select(item, from, button);
+    });
     return button;
   }));
 }

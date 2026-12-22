@@ -58,7 +58,9 @@ The default uses the native ox_inventory interface. The optional two-column pane
   </picture>
 </p>
 
-The [transfer adapter](inventory.lua) checks the selected slot, available count and destination capacity. It passes item metadata to ox_inventory and attempts to restore the original slot after a failed addition. Keep the native interface for nested containers or servers that depend on custom swap hooks.
+**Choosing a stack** · Each row shows its slot number. The selection includes the source and slot so you can tell two identical stacks apart. If another player changes the selected stack in a shared safe, the panel refreshes and asks you to select again.
+
+The [transfer adapter](inventory.lua) compares the item's name, label, count and metadata with a private snapshot kept on the server for up to two minutes. It rechecks the character and distance after checking capacity, before removing items. A failed addition triggers an attempt to restore the original slot. Keep the native interface for nested containers or servers that depend on custom swap hooks.
 
 <details>
 <summary>Original in-game screenshots</summary>

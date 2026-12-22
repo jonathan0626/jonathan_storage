@@ -139,6 +139,26 @@ test('inventory sends the source, slot and a valid integer count from the curren
   ]);
 });
 
+test('same-name stacks show their side and slot and cannot carry a selection into a refresh', () => {
+  const {nodes, send, calls} = fixture();
+  const water = custom.inventory[0];
+  send({...custom, inventory:[water, {...water, slot:18}]});
+  const oldButton = nodes.bag.children[1];
+  oldButton.emit('click');
+  assert.equal(nodes.selection.textContent, '背包 #18 · 水 × 9');
+  assert.equal(oldButton['aria-pressed'], 'true');
+  send({...custom, id:19, message:'物品已變更，請重新選擇。'});
+  oldButton.emit('click');
+  nodes.transfer.emit('click');
+  assert.deepEqual(calls('transfer'), []);
+  assert.equal(nodes.transfer.disabled, true);
+  assert.equal(nodes.message.hidden, false);
+  nodes.stash.children[0].emit('click');
+  assert.equal(nodes.selection.textContent, '儲物箱 #2 · 麵包 × 3');
+  nodes.transfer.emit('click');
+  assert.deepEqual(calls('transfer'), [{id:19, from:'stash', slot:2, count:1}]);
+});
+
 test('empty inventories and untrusted labels render as plain text', () => {
   const {nodes, send} = fixture();
   send({...custom, inventory:{}, stash:{}});
