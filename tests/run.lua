@@ -6,6 +6,11 @@ local function check(ok, label)
 end
 function vector3(x, y, z) return { x = x, y = y, z = z } end
 function GetGameTimer() return now end
+local expire
+function SetTimeout(delay, callback)
+    assert(delay == 120000)
+    expire = callback
+end
 
 dofile('config.lua')
 dofile('lockers.lua')
@@ -64,6 +69,7 @@ function TriggerClientEvent(name, src, request, state, message, data, ticket)
 end
 
 local ox = {}
+local onStashRead, onCapacityCheck
 exports = { ox_inventory = ox }
 function ox:registerHook(name, fn) hooks[name] = fn end
 function ox:RegisterStash(id, label, slots, capacity, owner, groups, coords)
@@ -74,9 +80,13 @@ function ox:RegisterStash(id, label, slots, capacity, owner, groups, coords)
 end
 function ox:GetInventory(id, owner)
     if owner then assert(stashes[id] == id .. ':' .. owner) end
+    if owner and onStashRead then onStashRead() end
     return bags[stashes[id] or id]
 end
-function ox:CanCarryItem(id) return not bags[id].full end
+function ox:CanCarryItem(id)
+    if onCapacityCheck then onCapacityCheck() end
+    return not bags[id].full
+end
 function ox:RemoveItem(id, name, count, metadata, slot, ignoreTotal, strict)
     assert(not ignoreTotal and strict)
     local bag = bags[id]
@@ -208,16 +218,25 @@ check(not request(4, 3, 'purchase', offer.ticket), 'cannot transfer offer betwee
 
 Config.useCustomInventoryUI = true
 local bag, safe = bags[1], bags[fullKey]
-local meta = { serial = 'sample' }
+local meta = { serial = 'sample', batch = { flags = { false, true } } }
 bag.items[8] = { name = 'water', count = 3, slot = 8, metadata = meta }
 bag.weight = 300
 local snapshot = request(1, 2, 'open')
 check(snapshot.state == 'custom' and snapshot.data.inventory[1].slot == 8 and not allowed(1, key),
     'custom UI uses slot numbers and disallows concurrent native access')
+check(snapshot.data.inventory[1].metadata == nil, 'keep private slot metadata off the wire')
 local function transfer(side, slot, count)
     snapshot = request(1, 2, 'transfer', snapshot.ticket, side, slot, count)
     return snapshot
 end
+local expireOld = expire
+snapshot = request(1, 2, 'open')
+expireOld()
+check(transfer('inventory', 8, 0).state == 'custom', 'old timeout leaves new snapshot intact')
+expire()
+check(transfer('inventory', 8, 1).state == 'error' and bag.items[8].count == 3,
+    'release abandoned snapshot and reject its expired ticket')
+snapshot = request(1, 2, 'open')
 check(transfer('invalid', 8, 1).message and transfer('inventory', 8, 0.5).message
     and transfer('inventory', 8, 4).message and bag.items[8].count == 3, 'reject invalid transfer')
 bag.items[8].name = 'replacement'
@@ -225,15 +244,48 @@ check(transfer('inventory', 8, 1).message and bag.items[8].count == 3, 'reject r
 bag.items[8].name = 'water'
 check(transfer('inventory', 8, 1).message and snapshot.data.inventory[1].name == 'water',
     'refresh after changed slot')
+local old = snapshot.ticket
+meta.serial = 'replacement'
+check(transfer('inventory', 8, 1).message and bag.items[8].count == 3 and not safe.items[1]
+    and snapshot.ticket ~= old, 'reject same-name, same-count slot after in-place metadata change')
+check(not request(1, 2, 'transfer', old, 'inventory', 8, 1), 'retire stale selection')
+meta.batch.flags[2] = false
+check(transfer('inventory', 8, 1).message and bag.items[8].count == 3, 'nested metadata edit')
+meta.batch.extra = 42
+check(transfer('inventory', 8, 1).message and bag.items[8].count == 3, 'added metadata')
+meta.batch.extra = nil
+check(transfer('inventory', 8, 1).message and bag.items[8].count == 3, 'removed metadata')
+bag.items[8].label = 'Other label'
+check(transfer('inventory', 8, 1).message and bag.items[8].count == 3, 'visible label change')
+onStashRead = function() me.coords = away end
+check(transfer('inventory', 8, 1).state == 'error' and bag.items[8].count == 3 and not safe.items[1],
+    'moving out of range during stash load stops the transfer')
+me.coords = zones[2].coords
+check(request(1, 2, 'open').state == 'error', 'no fresh panel if position changed while loading')
+onStashRead, me.coords = nil, zones[2].coords
+snapshot = request(1, 2, 'open')
+local originalId = me.identifier
+onCapacityCheck = function() me.identifier = 'other character' end
+check(not transfer('inventory', 8, 1) and bag.items[8].count == 3 and not safe.items[1],
+    'switching character before debit stops the transfer and suppresses the reply')
+onCapacityCheck, me.identifier = nil, originalId
+snapshot = request(1, 2, 'open')
 safe.full = true
 check(transfer('inventory', 8, 1).message and bag.items[8].count == 3, 'check capacity')
 safe.full, safe.deny = false, true
 check(transfer('inventory', 8, 1).message and bag.items[8].count == 3, 'restore failed transfer')
 safe.deny = false
 local stale = snapshot.ticket
+-- Separate export calls can return structurally equal values in fresh tables.
+meta = { batch = { flags = { false, false } }, serial = 'replacement' }
+bag.items[8].metadata = meta
 check(transfer('inventory', 8, 2).data.weight == 200 and safe.items[1].metadata == meta
     and bag.items[8].count == 1, 'deposit preserves metadata')
 check(not request(1, 2, 'transfer', stale, 'inventory', 8, 1), 'repeated transfer ignored')
+check(snapshot.data.stash[1].metadata == nil, 'stash metadata stays on server')
+meta.serial = 'new lot'
+check(transfer('stash', 1, 2).message and safe.items[1].count == 2 and not bag.items[1],
+    'refresh a changed withdrawal without moving anything')
 check(transfer('stash', 1, 2).data.weight == 0 and bag.items[1].metadata == meta, 'withdraw')
 meta.container = 'bag'
 check(transfer('inventory', 8, 1).message and bag.items[8].count == 1, 'nested container rejected')

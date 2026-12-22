@@ -2,6 +2,7 @@ local prefix = 'jonathan_storage:'
 local actions = { inspect = true, open = true, purchase = true, transfer = true }
 local sessions, locks = {}, {}
 local serial = 0
+local ticketLifetime = 120000
 
 local function nearby(src, locker)
     local ped = GetPlayerPed(src)
@@ -14,11 +15,25 @@ local function current(session)
     return sessions[session.src] == session and player and player.identifier == session.identifier
 end
 
+local function canAccess(session)
+    return current(session) and nearby(session.src, session.locker)
+end
+
+-- A lost close event must not retain a private snapshot indefinitely. Capture
+-- only the source and ticket so superseded snapshots can be collected at once.
+local function expireSnapshot(src, ticket)
+    SetTimeout(ticketLifetime, function()
+        local active = sessions[src]
+        if active and active.ticket == ticket then active.displayed = nil end
+    end)
+end
+
 local function respond(session, state, message, data)
     if not current(session) then return end
     if state == 'buy' or state == 'custom' then
         serial = (serial % 0x7fffffff) + 1
         session.ticket, session.state, session.created = serial, state, GetGameTimer()
+        if state == 'custom' then expireSnapshot(session.src, serial) end
     end
     TriggerClientEvent(prefix .. 'response', session.src, session.request, state, message, data, session.ticket)
 end
@@ -33,12 +48,12 @@ local function handle(session, action, side, slot, count, displayed)
     local owner = Ownership.lookup(locker, key, session.identifier)
     -- Ownership lookup can yield. Recheck source, character and original site
     -- after every asynchronous boundary and before touching player balances.
-    if not current(session) or not nearby(session.src, locker) then return reject(session) end
+    if not canAccess(session) then return reject(session) end
     if action == 'inspect' then return respond(session, owner and 'owned' or 'available') end
     if not owner then
         if action ~= 'purchase' then return respond(session, 'buy') end
         local paid, message = Ownership.purchase(session)
-        if not current(session) or not nearby(session.src, locker) then return reject(session) end
+        if not canAccess(session) then return reject(session) end
         if not paid then return respond(session, 'buy', message) end
         owner = session.identifier
     end
@@ -49,10 +64,13 @@ local function handle(session, action, side, slot, count, displayed)
     end
     local message
     if action == 'transfer' then
-        message = StorageInventory.transfer(session, owner, side, slot, count, displayed)
+        message = StorageInventory.transfer(session, owner, side, slot, count, displayed, canAccess)
+        if not canAccess(session) then return reject(session) end
     end
-    session.displayed = StorageInventory.snapshot(session, owner)
-    respond(session, 'custom', message, session.displayed)
+    local data, slots = StorageInventory.snapshot(session, owner)
+    if not canAccess(session) then return reject(session) end
+    session.displayed = slots
+    respond(session, 'custom', message, data)
 end
 
 RegisterNetEvent(prefix .. 'request', function(request, index, action, ticket, side, slot, count)
@@ -68,7 +86,8 @@ RegisterNetEvent(prefix .. 'request', function(request, index, action, ticket, s
         local expected = action == 'purchase' and 'buy' or 'custom'
         if not previous or previous.index ~= index or previous.state ~= expected
             or previous.ticket ~= ticket or not current(previous) then return end
-        if Lockers.elapsed(previous.created) >= 120000 then
+        if Lockers.elapsed(previous.created) >= ticketLifetime
+            or (action == 'transfer' and not previous.displayed) then
             sessions[src] = nil
             return TriggerClientEvent(prefix .. 'response', src, request, 'error', '操作逾時，請重新開啟。')
         end
