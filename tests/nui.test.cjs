@@ -40,15 +40,19 @@ function fixture(reply = () => ({ok: true})) {
     getElementById: id => nodes[id], createElement: element
   });
   const requests = [];
+  const timers = new Set();
   runInNewContext(asset('script.js'), {
+    AbortController,
+    setTimeout(fn) { timers.add(fn); return fn; },
+    clearTimeout(fn) { timers.delete(fn); },
     window, document, GetParentResourceName: () => 'renamed_lockers',
     async fetch(url, options) {
       requests.push({url, method: options.method, body: JSON.parse(options.body)});
-      return {ok: true, json: async () => reply(url.split('/').pop())};
+      return {ok: true, json: async () => reply(url.split('/').pop(), options.signal)};
     }
   });
   return {
-    nodes, requests,
+    nodes, requests, timers,
     send: data => window.emit('message', {data}),
     esc: repeat => document.emit('keydown', {key: 'Escape', repeat}),
     calls: action => requests.filter(req => req.url === 'https://renamed_lockers/' + action).map(req => req.body)
@@ -180,4 +184,26 @@ test('a rejected callback enables retry without changing a newer view', async ()
   await settle();
   assert.equal(nodes.message.hidden, true);
   assert.equal(nodes.confirm.hidden, true);
+});
+
+test('an interrupted transfer stays locked until a fresh snapshot, but Escape still works', async () => {
+  const {nodes, send, calls, esc, timers} = fixture((route, signal) =>
+    route === 'transfer' ? new Promise((_, reject) => signal.addEventListener('abort', reject)) : {ok:true});
+  send(custom);
+  nodes.bag.children[0].emit('click');
+  nodes.transfer.emit('click');
+  await settle();
+  assert.equal(timers.size, 1);
+  for (const fn of timers) fn();
+  await settle();
+  assert.equal(timers.size, 0);
+  assert.match(nodes.message.textContent, /核對/);
+  assert.equal(nodes.transfer.disabled, true);
+  nodes.transfer.emit('click');
+  assert.equal(calls('transfer').length, 1);
+  esc();
+  assert.deepEqual(calls('closeUI'), [{id:18}]);
+  send({...custom, id:19});
+  nodes.bag.children[0].emit('click');
+  assert.equal(nodes.transfer.disabled, false);
 });

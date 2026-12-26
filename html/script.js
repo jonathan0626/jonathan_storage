@@ -10,12 +10,20 @@ const items = rows => Array.isArray(rows) ? rows.filter(row =>
 let view;
 
 async function post(action, data) {
-  const response = await fetch('https://' + GetParentResourceName() + '/' + action, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(data)
-  });
-  if (!response.ok || !(await response.json()).ok) throw new Error(action);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch('https://' + GetParentResourceName() + '/' + action, {
+      signal: controller.signal,
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(action);
+    return (await response.json()).ok;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function hint({state, label}) {
@@ -120,8 +128,8 @@ function show(data, custom) {
   controls();
   panel.hidden = false;
   panel.focus({preventScroll: true});
-  post('rendered', {id: data.id}).catch(() => {
-    if (view === current) message('無法連線，請重新開啟儲物箱。');
+  post('rendered', {id: data.id}).catch(() => false).then(ok => {
+    if (!ok && view === current && !current.pending && !current.closing) message('無法連線，請重新開啟儲物箱。');
   });
 }
 
@@ -133,15 +141,14 @@ async function request(action, payload = {}) {
   else current.pending = true;
   controls();
   message(closing ? '' : '處理中，關閉視窗不會取消操作。');
-  try {
-    // A callback only acknowledges receipt. Wait for a fresh view from Lua.
-    await post(action, {id: current.id, ...payload});
-  } catch {
-    if (view !== current) return;
-    if (closing) current.closing = false;
-    else current.pending = false;
-    controls();
-    message('操作未完成，請再試一次。');
+  // A missing acknowledgement does not mean a purchase or transfer failed.
+  const accepted = await post(action, {id: current.id, ...payload}).catch(() => null);
+  if (view !== current || accepted === true) return;
+  if (closing) current.closing = false;
+  else if (accepted === false) current.pending = false;
+  controls();
+  if (!current.closing) {
+    message(current.pending && !closing ? '尚未收到確認，請關閉並重新開啟儲物箱核對。' : '操作未完成，請再試一次。');
   }
 }
 
@@ -177,8 +184,8 @@ window.addEventListener('message', ({data}) => {
 });
 
 function ready(retries = 3) {
-  post('ready', {}).catch(() => {
-    if (retries > 0) setTimeout(() => ready(retries - 1), 500);
+  post('ready', {}).catch(() => false).then(ok => {
+    if (!ok && retries > 0) setTimeout(() => { if (!view) ready(retries - 1); }, 500);
   });
 }
 if (typeof GetParentResourceName === 'function') ready();
